@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10121a">
+  <title>Roblox Proximity Voice</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10121a;
+      color: #f1f2f8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background: radial-gradient(ellipse at 50% 0, #27233d 0, #151721 42%, #10121a 78%);
+    }
+    main { width: min(100%, 560px); }
+    .brand { margin: 0 0 20px; color: #a6a8b7; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .card {
+      padding: clamp(24px, 6vw, 40px);
+      border: 1px solid #303341;
+      border-radius: 22px;
+      background: rgba(25, 27, 38, .94);
+      box-shadow: 0 24px 80px #0005;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 7vw, 38px); letter-spacing: -.04em; }
+    .intro { margin: 10px 0 28px; color: #a6a8b7; line-height: 1.55; }
+    label { display: block; margin-bottom: 9px; color: #d8d9e2; font-size: 13px; font-weight: 650; }
+    input {
+      width: 100%;
+      height: 54px;
+      padding: 0 16px;
+      border: 1px solid #414454;
+      border-radius: 12px;
+      outline: none;
+      background: #11131b;
+      color: white;
+      font: inherit;
+      font-size: 21px;
+      letter-spacing: .22em;
+    }
+    input:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px #a78bfa2b; }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    button {
+      min-height: 48px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 11px;
+      background: #8b6cf2;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+    button:hover:not(:disabled) { background: #9b80f6; transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    button.secondary { border: 1px solid #414454; background: #252835; }
+    button.secondary:hover:not(:disabled) { background: #303442; }
+    #status { min-height: 24px; margin: 18px 0 0; color: #afb1c0; font-size: 13px; }
+    #status[data-kind="error"] { color: #ff888d; }
+    #status[data-kind="success"] { color: #7ce0ad; }
+    .divider { height: 1px; margin: 26px 0 20px; background: #303341; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    h2 { margin: 0; font-size: 15px; }
+    #count { color: #a6a8b7; font-size: 12px; }
+    #players { display: grid; gap: 8px; }
+    .empty { padding: 15px; border: 1px dashed #3b3e4c; border-radius: 11px; color: #858898; font-size: 13px; text-align: center; }
+    .player {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid #343746;
+      border-radius: 11px;
+      background: #20222e;
+      font-size: 13px;
+    }
+    .player small { color: #a6a8b7; }
+    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #64d99b; }
+    .dot.muted { background: #787b89; }
+    .note { margin: 18px 0 0; color: #777a89; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 440px) { .actions { flex-direction: column; } .actions button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">Roblox • Voice</p>
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Talk in-game.</h1>
+      <p class="intro">Join your Roblox server and hear nearby players. Voice gets quieter as players move away.</p>
+      <form id="join-form">
+        <label for="code">6-digit server code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required aria-describedby="status">
+        <div class="actions">
+          <button id="connect" type="submit">Enable mic &amp; connect</button>
+          <button id="mute" class="secondary" type="button" disabled>Mute</button>
+          <button id="disconnect" class="secondary" type="button" disabled>Disconnect</button>
+        </div>
+      </form>
+      <p id="status" role="status" aria-live="polite">Enter the code shown in your Roblox game.</p>
+      <div class="divider"></div>
+      <div class="section-heading">
+        <h2>Nearby players</h2>
+        <span id="count">0 connected</span>
+      </div>
+      <div id="players"><div class="empty">Players will appear when they join.</div></div>
+      <p class="note">Allow microphone access when prompted. Audio is connected peer-to-peer; a TURN service may be needed for some networks.</p>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const form = document.querySelector('#join-form');
+    const codeInput = document.querySelector('#code');
+    const connectButton = document.querySelector('#connect');
+    const muteButton = document.querySelector('#mute');
+    const disconnectButton = document.querySelector('#disconnect');
+    const statusElement = document.querySelector('#status');
+    const playersElement = document.querySelector('#players');
+    const countElement = document.querySelector('#count');
+    const MAX_DISTANCE = 50;
+    const peers = new Map();
+    const positions = new Map();
+    let socket;
+    let localStream;
+    let muted = false;
+    let myUserId = null;
+
+    function setStatus(message, kind = '') {
+      statusElement.textContent = message;
+      statusElement.dataset.kind = kind;
+    }
+
+    function renderPlayers() {
+      const rows = [];
+      if (myUserId) rows.push({ userId: myUserId, self: true, muted });
+      for (const peer of peers.values()) rows.push(peer);
+      countElement.textContent = `${rows.length} connected`;
+      if (!rows.length) {
+        playersElement.innerHTML = '<div class="empty">Players will appear when they join.</div>';
+        return;
+      }
+
+      playersElement.replaceChildren(...rows.map((player) => {
+        const row = document.createElement('div');
+        row.className = 'player';
+        const name = document.createElement('span');
+        const dot = document.createElement('i');
+        dot.className = `dot${player.muted ? ' muted' : ''}`;
+        name.append(dot, document.createTextNode(`${player.self ? 'You' : 'Player'} · ${player.userId}`));
+        const detail = document.createElement('small');
+        const position = positions.get(String(player.userId));
+        detail.textContent = player.muted ? 'Muted' : position ? 'In range' : 'Waiting for position';
+        row.append(name, detail);
+        return row;
+      }));
+    }
+
+    function updatePeerVolume(peer) {
+      if (!peer.audio) return;
+      const localPosition = positions.get(String(myUserId));
+      const remotePosition = positions.get(String(peer.userId));
+      if (!localPosition || !remotePosition) {
+        peer.audio.volume = 1;
+        return;
+      }
+      const dx = localPosition.x - remotePosition.x;
+      const dy = localPosition.y - remotePosition.y;
+      const dz = localPosition.z - remotePosition.z;
+      const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      peer.audio.volume = Math.max(0, Math.min(1, 1 - distance / MAX_DISTANCE));
+    }
+
+    function updateAllVolumes() {
+      for (const peer of peers.values()) updatePeerVolume(peer);
+      renderPlayers();
+    }
+
+    function sendSignal(peerId, signal) {
+      if (socket && socket.connected) socket.emit('signal', { to: peerId, signal });
+    }
+
+    function createPeer(peerId, userId) {
+      const existing = peers.get(peerId);
+      if (existing && existing.pc) return existing;
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+      });
+      const peer = existing || { userId: String(userId || peerId), muted: false, audio: null, pendingCandidates: [] };
+      peer.pc = pc;
+      peer.userId = String(userId || peer.userId || peerId);
+      peers.set(peerId, peer);
+      for (const track of localStream.getTracks()) pc.addTrack(track, localStream);
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) sendSignal(peerId, { candidate: event.candidate });
+      };
+      pc.ontrack = (event) => {
+        if (!peer.audio) {
+          peer.audio = document.createElement('audio');
+          peer.audio.autoplay = true;
+          peer.audio.playsInline = true;
+          document.body.append(peer.audio);
+        }
+        peer.audio.srcObject = event.streams[0];
+        updatePeerVolume(peer);
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') removePeer(peerId);
+      };
+      renderPlayers();
+      return peer;
+    }
+
+    async function startOffer(peerId, userId) {
+      const peer = createPeer(peerId, userId);
+      const offer = await peer.pc.createOffer();
+      await peer.pc.setLocalDescription(offer);
+      sendSignal(peerId, { description: peer.pc.localDescription });
+    }
+
+    async function handleSignal(message) {
+      const peer = createPeer(message.from, message.userId);
+      const signal = message.signal;
+      if (signal.description) {
+        await peer.pc.setRemoteDescription(signal.description);
+        for (const candidate of peer.pendingCandidates) await peer.pc.addIceCandidate(candidate);
+        peer.pendingCandidates.length = 0;
+        if (signal.description.type === 'offer') {
+          const answer = await peer.pc.createAnswer();
+          await peer.pc.setLocalDescription(answer);
+          sendSignal(message.from, { description: peer.pc.localDescription });
+        }
+      } else if (signal.candidate) {
+        if (peer.pc.remoteDescription) await peer.pc.addIceCandidate(signal.candidate);
+        else peer.pendingCandidates.push(signal.candidate);
+      }
+    }
+
+    function removePeer(peerId) {
+      const peer = peers.get(peerId);
+      if (!peer) return;
+      if (peer.pc) peer.pc.close();
+      if (peer.audio) {
+        peer.audio.srcObject = null;
+        peer.audio.remove();
+      }
+      peers.delete(peerId);
+      renderPlayers();
+    }
+
+    function disconnect() {
+      if (socket) {
+        socket.disconnect();
+        socket = null;
+      }
+      for (const peerId of peers.keys()) removePeer(peerId);
+      if (localStream) {
+        for (const track of localStream.getTracks()) track.stop();
+        localStream = null;
+      }
+      myUserId = null;
+      muted = false;
+      muteButton.textContent = 'Mute';
+      muteButton.disabled = true;
+      disconnectButton.disabled = true;
+      connectButton.disabled = false;
+      codeInput.disabled = false;
+      positions.clear();
+      renderPlayers();
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const code = codeInput.value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        setStatus('Enter a valid 6-digit code.', 'error');
+        return;
+      }
+      connectButton.disabled = true;
+      setStatus('Requesting microphone access…');
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (error) {
+        connectButton.disabled = false;
+        setStatus(`Microphone access failed: ${error.message}`, 'error');
+        return;
+      }
+
+      socket = io();
+      socket.on('connect', () => socket.emit('join-with-code', { code }));
+      socket.on('joined', (data) => {
+        myUserId = String(data.userId);
+        for (const player of data.positions) positions.set(String(player.userId), player);
+        muteButton.disabled = false;
+        disconnectButton.disabled = false;
+        codeInput.disabled = true;
+        setStatus('Connected. Your microphone is live.', 'success');
+        renderPlayers();
+        updateAllVolumes();
+      });
+      socket.on('existing-peers', (existingPeers) => {
+        for (const peer of existingPeers) startOffer(peer.id, peer.userId).catch((error) => setStatus(`Could not connect to a player: ${error.message}`, 'error'));
+      });
+      socket.on('peer-joined', (peer) => {
+        peers.set(peer.id, { pc: null, userId: String(peer.userId), muted: false, audio: null, pendingCandidates: [] });
+        renderPlayers();
+      });
+      socket.on('signal', (message) => {
+        handleSignal(message).catch((error) => setStatus(`WebRTC connection error: ${error.message}`, 'error'));
+      });
+      socket.on('peer-left', ({ id }) => removePeer(id));
+      socket.on('peer-mute', ({ id, muted: peerMuted }) => {
+        const peer = peers.get(id);
+        if (peer) {
+          peer.muted = peerMuted;
+          renderPlayers();
+        }
+      });
+      socket.on('positions-update', (players) => {
+        for (const player of players) positions.set(String(player.userId), player);
+        updateAllVolumes();
+      });
+      socket.on('voice-error', ({ message }) => setStatus(message, 'error'));
+      socket.on('disconnect', () => {
+        if (localStream) setStatus('Connection lost. Reconnect to continue.', 'error');
+      });
+      socket.on('connect_error', (error) => setStatus(`Could not connect: ${error.message}`, 'error'));
+    });
+
+    muteButton.addEventListener('click', () => {
+      muted = !muted;
+      for (const track of localStream.getAudioTracks()) track.enabled = !muted;
+      muteButton.textContent = muted ? 'Unmute' : 'Mute';
+      if (socket) socket.emit('toggle-mute', { muted });
+      renderPlayers();
+    });
+    disconnectButton.addEventListener('click', disconnect);
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+    });
+  </script>
+</body>
+</html>
