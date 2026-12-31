@@ -22,9 +22,10 @@ function validCode(value) {
   return typeof value === 'string' && /^\d{6}$/.test(value);
 }
 
+// Upraveno: Povoluje i záporná UserId (-1, -2), která generuje Roblox Studio při testování!
 function validUserId(value) {
-  return (typeof value === 'string' && /^\d+$/.test(value)) ||
-    (Number.isSafeInteger(value) && value > 0);
+  return (typeof value === 'string' && /^-?\d+$/.test(value)) ||
+    (Number.isSafeInteger(value) && value !== 0);
 }
 
 // 1. ROBLOX: Registrace 6místného kódu pro konkrétního hráče
@@ -50,6 +51,7 @@ app.post('/register-code', (req, res) => {
     inCallWith: null
   });
 
+  console.log(`Registrován kód ${code} pro hráče ${id}`);
   return res.json({ ok: true });
 });
 
@@ -76,8 +78,7 @@ app.post('/roblox-sync', (req, res) => {
         session.z = Number(input.z) || 0;
         session.inCallWith = activeCalls[uid] ? String(activeCalls[uid]) : null;
 
-        // DŮLEŽITÉ: Vrátíme status do Robloxu JEN tehdy, když už je hráč připojený na webu!
-        // Tím Roblox pozná, že má hráči odemknout pohyb a skrýt zamykací okno.
+        // Vrátíme status do Robloxu JEN tehdy, když už je hráč připojený na webu!
         if (session.socketId) {
           muteStatuses[uid] = session.muted;
         }
@@ -93,7 +94,6 @@ app.post('/roblox-sync', (req, res) => {
     }
   }
 
-  // Pošleme aktuální pozice a hovory všem připojeným prohlížečům
   io.to('voice-world').emit('positions-update', allPositions);
 
   return res.json({ muteStatuses });
@@ -127,7 +127,6 @@ io.on('connection', (socket) => {
 
     leaveVoiceWorld(socket);
 
-    // Najdeme všechny ostatní připojené hráče v herním světě
     const existingPeers = [];
     for (const otherSession of sessions.values()) {
       if (otherSession.socketId && otherSession.socketId !== socket.id) {
