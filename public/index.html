@@ -4,15 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10121a">
-  <title>Roblox Proximity Voice</title>
+  <title>Emergency Czechia • Voice & Vysílačky</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
       background: #10121a;
       color: #f1f2f8;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
     }
     * { box-sizing: border-box; }
     body {
@@ -21,23 +19,23 @@
       display: grid;
       place-items: center;
       padding: 28px 16px;
-      background: radial-gradient(ellipse at 50% 0, #27233d 0, #151721 42%, #10121a 78%);
+      background: radial-gradient(ellipse at 50% 0, #1f2942 0, #151721 45%, #10121a 80%);
     }
     main { width: min(100%, 560px); }
-    .brand { margin: 0 0 20px; color: #a6a8b7; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .brand { margin: 0 0 18px; color: #a6a8b7; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
     .card {
-      padding: clamp(24px, 6vw, 40px);
+      padding: clamp(22px, 5vw, 36px);
       border: 1px solid #303341;
       border-radius: 22px;
-      background: rgba(25, 27, 38, .94);
+      background: rgba(25, 27, 38, .95);
       box-shadow: 0 24px 80px #0005;
     }
-    h1 { margin: 0; font-size: clamp(28px, 7vw, 38px); letter-spacing: -.04em; }
-    .intro { margin: 10px 0 28px; color: #a6a8b7; line-height: 1.55; }
-    label { display: block; margin-bottom: 9px; color: #d8d9e2; font-size: 13px; font-weight: 650; }
+    h1 { margin: 0; font-size: clamp(26px, 6vw, 34px); letter-spacing: -.03em; }
+    .intro { margin: 10px 0 24px; color: #a6a8b7; line-height: 1.5; font-size: 14px; }
+    label { display: block; margin-bottom: 8px; color: #d8d9e2; font-size: 13px; font-weight: 600; }
     input {
       width: 100%;
-      height: 54px;
+      height: 52px;
       padding: 0 16px;
       border: 1px solid #414454;
       border-radius: 12px;
@@ -45,41 +43,68 @@
       background: #11131b;
       color: white;
       font: inherit;
-      font-size: 21px;
-      letter-spacing: .22em;
+      font-size: 22px;
+      letter-spacing: .24em;
+      text-align: center;
     }
-    input:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px #a78bfa2b; }
-    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px #60a5fa2b; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
     button {
-      min-height: 48px;
-      padding: 0 17px;
+      min-height: 46px;
+      padding: 0 16px;
       border: 0;
       border-radius: 11px;
-      background: #8b6cf2;
+      background: #2563eb;
       color: #fff;
       font: inherit;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
       transition: background .15s, transform .15s;
     }
-    button:hover:not(:disabled) { background: #9b80f6; transform: translateY(-1px); }
+    button:hover:not(:disabled) { background: #3b82f6; transform: translateY(-1px); }
     button:disabled { cursor: not-allowed; opacity: .45; }
     button.secondary { border: 1px solid #414454; background: #252835; }
     button.secondary:hover:not(:disabled) { background: #303442; }
-    #status { min-height: 24px; margin: 18px 0 0; color: #afb1c0; font-size: 13px; }
+    button.muted-active { background: #dc2626; border-color: #dc2626; }
+    #status { min-height: 22px; margin: 16px 0 0; color: #afb1c0; font-size: 13px; }
     #status[data-kind="error"] { color: #ff888d; }
     #status[data-kind="success"] { color: #7ce0ad; }
-    .divider { height: 1px; margin: 26px 0 20px; background: #303341; }
-    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    h2 { margin: 0; font-size: 15px; }
+
+    /* Vysílačky (skryté před zadáním kódu) */
+    #radio-panel {
+      display: none;
+      margin-top: 22px;
+      padding: 16px;
+      border: 1px solid #34384a;
+      border-radius: 14px;
+      background: #171923;
+    }
+    .radio-title { font-size: 13px; font-weight: 700; color: #93c5fd; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .radio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .radio-btn {
+      min-height: 40px;
+      background: #222533;
+      border: 1px solid #383c4e;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      padding: 0 12px;
+    }
+    .radio-btn.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+    .radio-btn.off.active { background: #374151; border-color: #9ca3af; }
+
+    .divider { height: 1px; margin: 22px 0 18px; background: #303341; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    h2 { margin: 0; font-size: 14px; }
     #count { color: #a6a8b7; font-size: 12px; }
     #players { display: grid; gap: 8px; }
-    .empty { padding: 15px; border: 1px dashed #3b3e4c; border-radius: 11px; color: #858898; font-size: 13px; text-align: center; }
+    .empty { padding: 14px; border: 1px dashed #3b3e4c; border-radius: 11px; color: #858898; font-size: 13px; text-align: center; }
     .player {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border: 1px solid #343746;
       border-radius: 11px;
       background: #20222e;
@@ -87,36 +112,50 @@
     }
     .player small { color: #a6a8b7; }
     .dot { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #64d99b; }
-    .dot.muted { background: #787b89; }
-    .note { margin: 18px 0 0; color: #777a89; font-size: 11px; line-height: 1.5; }
-    @media (max-width: 440px) { .actions { flex-direction: column; } .actions button { width: 100%; } }
+    .dot.muted { background: #ef4444; }
+    @media (max-width: 460px) { .actions, .radio-grid { grid-template-columns: 1fr; flex-direction: column; } }
   </style>
 </head>
 <body>
   <main>
-    <p class="brand">Roblox • Voice</p>
-    <section class="card" aria-labelledby="title">
-      <h1 id="title">Mluv ve hře.</h1>
-      <p class="intro">Zadej kód ze hry a slyš hráče kolem sebe – nebo jim zavolej přes herní mobil na jakoukoliv vzdálenost.</p>
+    <p class="brand">Emergency Czechia • Voice</p>
+    <section class="card">
+      <h1>Hlasová komunikace</h1>
+      <p class="intro">Nejdříve zadej 6místný kód ze hry. Po připojení se ti odemkne proximity chat, telefon i vysílačky IZS.</p>
+      
       <form id="join-form">
         <label for="code">6místný kód ze hry</label>
-        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required aria-describedby="status">
+        <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
         <div class="actions">
-          <button id="connect" type="submit">Zapnout mikrofon &amp; připojit</button>
+          <button id="connect" type="submit">Připojit mikrofon</button>
           <button id="mute" class="secondary" type="button" disabled>Ztlumit</button>
           <button id="disconnect" class="secondary" type="button" disabled>Odpojit</button>
         </div>
       </form>
-      <p id="status" role="status" aria-live="polite">Zadej 6místný kód z obrazovky v Robloxu.</p>
+      <p id="status">Zadej 6místný kód z obrazovky v Robloxu.</p>
+
+      <!-- VYSÍLAČKY (Zobrazí se až po zadání kódu!) -->
+      <div id="radio-panel">
+        <p class="radio-title">📻 Vysílačka IZS (naladěný kanál)</p>
+        <div class="radio-grid">
+          <button type="button" class="radio-btn off active" data-channel="none" onclick="selectRadio('none', this)">🔇 Vypnuto (jen okolí)</button>
+          <button type="button" class="radio-btn" data-channel="operacni" onclick="selectRadio('operacni', this)">📡 Operační středisko</button>
+          <button type="button" class="radio-btn" data-channel="pcr" onclick="selectRadio('pcr', this)">🚓 PČR (Policie)</button>
+          <button type="button" class="radio-btn" data-channel="hzs" onclick="selectRadio('hzs', this)">🚒 HZS (Hasiči)</button>
+          <button type="button" class="radio-btn" data-channel="zzs" onclick="selectRadio('zzs', this)">🚑 ZZS (Záchranka)</button>
+          <button type="button" class="radio-btn" data-channel="mp" onclick="selectRadio('mp', this)">🛡️ Městská policie</button>
+        </div>
+      </div>
+
       <div class="divider"></div>
       <div class="section-heading">
         <h2>Připojení hráči</h2>
         <span id="count">0 připojeno</span>
       </div>
       <div id="players"><div class="empty">Hráči se zobrazí po připojení.</div></div>
-      <p class="note">Při výzvě povol přístup k mikrofonu v prohlížeči (web musí běžet přes HTTPS).</p>
     </section>
   </main>
+
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const form = document.querySelector('#join-form');
@@ -125,19 +164,40 @@
     const muteButton = document.querySelector('#mute');
     const disconnectButton = document.querySelector('#disconnect');
     const statusElement = document.querySelector('#status');
+    const radioPanel = document.querySelector('#radio-panel');
     const playersElement = document.querySelector('#players');
     const countElement = document.querySelector('#count');
+
     const MAX_DISTANCE = 50;
+    const RADIO_NAMES = {
+      none: '',
+      operacni: '📡 Operační',
+      pcr: '🚓 PČR',
+      hzs: '🚒 HZS',
+      zzs: '🚑 ZZS',
+      mp: '🛡️ MP'
+    };
+
     const peers = new Map();
     const positions = new Map();
     let socket;
     let localStream;
     let muted = false;
     let myUserId = null;
+    let myRadio = 'none';
 
     function setStatus(message, kind = '') {
       statusElement.textContent = message;
       statusElement.dataset.kind = kind;
+    }
+
+    function selectRadio(channel, btnElement) {
+      if (!socket || !myUserId) return;
+      myRadio = channel;
+      document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      socket.emit('set-radio', { channel });
+      updateAllVolumes();
     }
 
     function renderPlayers() {
@@ -145,6 +205,7 @@
       if (myUserId) rows.push({ userId: myUserId, self: true, muted });
       for (const peer of peers.values()) rows.push(peer);
       countElement.textContent = `${rows.length} připojeno`;
+
       if (!rows.length) {
         playersElement.innerHTML = '<div class="empty">Hráči se zobrazí po připojení.</div>';
         return;
@@ -159,10 +220,26 @@
         const dot = document.createElement('i');
         dot.className = `dot${player.muted ? ' muted' : ''}`;
         name.append(dot, document.createTextNode(`${player.self ? 'Ty' : 'Hráč'} · ${player.userId}`));
+
         const detail = document.createElement('small');
-        const position = positions.get(String(player.userId));
+        const pos = positions.get(String(player.userId));
+        const sameRadio = !player.self && myRadio !== 'none' && pos && pos.radioChannel === myRadio;
         const onPhone = !player.self && localPos && localPos.inCallWith === String(player.userId);
-        detail.textContent = player.muted ? 'Ztlumeno' : onPhone ? '📞 Na telefonu (100 %)' : position ? 'V dosahu' : 'Čekání na pozici';
+
+        if (player.muted) {
+          detail.textContent = 'Ztlumeno';
+        } else if (player.self) {
+          detail.textContent = myRadio !== 'none' ? RADIO_NAMES[myRadio] : 'Aktivní';
+        } else if (onPhone) {
+          detail.textContent = '📞 Na telefonu';
+        } else if (sameRadio) {
+          detail.textContent = `${RADIO_NAMES[myRadio]} (Vysílačka)`;
+        } else if (pos) {
+          detail.textContent = 'V dosahu okolí';
+        } else {
+          detail.textContent = 'Čekání na pozici';
+        }
+
         row.append(name, detail);
         return row;
       }));
@@ -177,12 +254,19 @@
         return;
       }
 
-      // Pokud spolu hráči telefonují přes mobil v Robloxu, hlasitost je 100 % na jakoukoliv dálku
+      // 1. Telefonní hovor = 100 % hlasitost
       if (localPosition.inCallWith && localPosition.inCallWith === String(peer.userId)) {
         peer.audio.volume = 1;
         return;
       }
 
+      // 2. Stejný kanál vysílačky IZS = 100 % hlasitost po celé mapě
+      if (myRadio !== 'none' && remotePosition.radioChannel === myRadio) {
+        peer.audio.volume = 1;
+        return;
+      }
+
+      // 3. Jinak klasický proximity chat podle vzdálenosti (max 50 studů)
       const dx = localPosition.x - remotePosition.x;
       const dy = localPosition.y - remotePosition.y;
       const dz = localPosition.z - remotePosition.z;
@@ -202,9 +286,7 @@
     function createPeer(peerId, userId) {
       const existing = peers.get(peerId);
       if (existing && existing.pc) return existing;
-      const pc = new RTCPeerConnection({
-        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-      });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:google.com' }] });
       const peer = existing || { userId: String(userId || peerId), muted: false, audio: null, pendingCandidates: [] };
       peer.pc = pc;
       peer.userId = String(userId || peer.userId || peerId);
@@ -260,19 +342,13 @@
       const peer = peers.get(peerId);
       if (!peer) return;
       if (peer.pc) peer.pc.close();
-      if (peer.audio) {
-        peer.audio.srcObject = null;
-        peer.audio.remove();
-      }
+      if (peer.audio) { peer.audio.srcObject = null; peer.audio.remove(); }
       peers.delete(peerId);
       renderPlayers();
     }
 
     function disconnect() {
-      if (socket) {
-        socket.disconnect();
-        socket = null;
-      }
+      if (socket) { socket.disconnect(); socket = null; }
       for (const peerId of peers.keys()) removePeer(peerId);
       if (localStream) {
         for (const track of localStream.getTracks()) track.stop();
@@ -280,7 +356,10 @@
       }
       myUserId = null;
       muted = false;
+      myRadio = 'none';
+      radioPanel.style.display = 'none';
       muteButton.textContent = 'Ztlumit';
+      muteButton.classList.remove('muted-active');
       muteButton.disabled = true;
       disconnectButton.disabled = true;
       connectButton.disabled = false;
@@ -302,7 +381,7 @@
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (error) {
         connectButton.disabled = false;
-        setStatus(`Chyba mikrofonu: Povol mikrofon v prohlížeči (ikona zámku nahoře) i v nastavení Windows. (${error.message})`, 'error');
+        setStatus(`Chyba mikrofonu: Povol mikrofon v prohlížeči. (${error.message})`, 'error');
         return;
       }
 
@@ -315,27 +394,23 @@
         muteButton.disabled = false;
         disconnectButton.disabled = false;
         codeInput.disabled = true;
-        setStatus('Připojeno! Tvůj mikrofon je aktivní a hra je odemčená.', 'success');
+        radioPanel.style.display = 'block'; // Odemkne vysílačky až po zadání kódu!
+        setStatus('Připojeno! Nyní si můžeš vybrat kanál vysílačky.', 'success');
         renderPlayers();
         updateAllVolumes();
       });
       socket.on('existing-peers', (existingPeers) => {
-        for (const peer of existingPeers) startOffer(peer.id, peer.userId).catch((error) => setStatus(`Chyba spojení s hráčem: ${error.message}`, 'error'));
+        for (const peer of existingPeers) startOffer(peer.id, peer.userId).catch(() => {});
       });
       socket.on('peer-joined', (peer) => {
         peers.set(peer.id, { pc: null, userId: String(peer.userId), muted: false, audio: null, pendingCandidates: [] });
         renderPlayers();
       });
-      socket.on('signal', (message) => {
-        handleSignal(message).catch((error) => setStatus(`Chyba WebRTC: ${error.message}`, 'error'));
-      });
+      socket.on('signal', (message) => handleSignal(message).catch(() => {}));
       socket.on('peer-left', ({ id }) => removePeer(id));
       socket.on('peer-mute', ({ id, muted: peerMuted }) => {
         const peer = peers.get(id);
-        if (peer) {
-          peer.muted = peerMuted;
-          renderPlayers();
-        }
+        if (peer) { peer.muted = peerMuted; renderPlayers(); }
       });
       socket.on('positions-update', (players) => {
         for (const player of players) positions.set(String(player.userId), player);
@@ -346,11 +421,7 @@
         setStatus(message, 'error');
       });
       socket.on('disconnect', () => {
-        if (localStream) setStatus('Spojení ztraceno. Připoj se znovu.', 'error');
-      });
-      socket.on('connect_error', (error) => {
-        connectButton.disabled = false;
-        setStatus(`Nelze se připojit k serveru: ${error.message}`, 'error');
+        if (localStream) setStatus('Spojení ztraceno.', 'error');
       });
     });
 
@@ -358,6 +429,7 @@
       muted = !muted;
       for (const track of localStream.getAudioTracks()) track.enabled = !muted;
       muteButton.textContent = muted ? 'Zapnout mikrofon' : 'Ztlumit';
+      muteButton.classList.toggle('muted-active', muted);
       if (socket) socket.emit('toggle-mute', { muted });
       renderPlayers();
     });
