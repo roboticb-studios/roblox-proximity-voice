@@ -10,7 +10,7 @@ const io = new Server(server, {
   cors: { origin: true }
 });
 
-// code -> { userId, x, y, z, muted, socketId, inCallWith, radioChannel }
+// code -> { userId, serverId, x, y, z, muted, socketId, inCallWith, radioChannel }
 const sessions = new Map();
 
 app.use(cors());
@@ -26,20 +26,23 @@ function validUserId(value) {
     (Number.isSafeInteger(value) && value !== 0);
 }
 
-// 1. ROBLOX: Registrace 6místného kódu
+// 1. ROBLOX: Registrace 6místného kódu včetně ID konkrétního Roblox serveru (JobId)
 app.post('/register-code', (req, res) => {
-  const { code, userId } = req.body || {};
+  const { code, userId, serverId } = req.body || {};
   if (!validCode(code) || !validUserId(userId)) {
     return res.status(400).json({ error: 'Invalid code or userId' });
   }
 
   const id = String(userId);
+  const room = String(serverId || 'studio-server');
+
   for (const [oldCode, s] of sessions.entries()) {
     if (s.userId === id) sessions.delete(oldCode);
   }
 
   sessions.set(code, {
     userId: id,
+    serverId: room,
     x: 0,
     y: 0,
     z: 0,
@@ -49,27 +52,29 @@ app.post('/register-code', (req, res) => {
     radioChannel: 'none'
   });
 
+  console.log(`[Server ${room}] Registrován kód ${code} pro hráče ${id}`);
   return res.json({ ok: true });
 });
 
-// 2. ROBLOX: Synchronizace pozic, hovorů a stavu mikrofonů
+// 2. ROBLOX: Synchronizace pozic, hovorů a stavu mikrofonů pro konkrétní Roblox server
 app.post('/roblox-sync', (req, res) => {
   const players = req.body && req.body.players;
   const activeCalls = (req.body && req.body.activeCalls) || {};
+  const room = String((req.body && req.body.serverId) || 'studio-server');
 
   if (!Array.isArray(players)) {
     return res.status(400).json({ error: 'players must be an array' });
   }
 
   const muteStatuses = {};
-  const allPositions = [];
+  const serverPositions = [];
 
   for (const input of players) {
     if (!input || !validUserId(input.userId)) continue;
     const uid = String(input.userId);
 
     for (const session of sessions.values()) {
-      if (session.userId === uid) {
+      if (session.userId === uid && session.serverId === room) {
         session.x = Number(input.x) || 0;
         session.y = Number(input.y) || 0;
         session.z = Number(input.z) || 0;
@@ -79,7 +84,7 @@ app.post('/roblox-sync', (req, res) => {
           muteStatuses[uid] = session.muted;
         }
 
-        allPositions.push({
+        serverPositions.push({
           userId: uid,
           x: session.x,
           y: session.y,
@@ -91,12 +96,14 @@ app.post('/roblox-sync', (req, res) => {
     }
   }
 
-  io.to('voice-world').emit('positions-update', allPositions);
+  // Odešleme pozice POUZE hráčům ze stejného Roblox serveru
+  io.to(`server:${room}`).emit('positions-update', serverPositions);
   return res.json({ muteStatuses });
 });
 
 function leaveVoiceWorld(socket) {
   const code = socket.data.code;
+  const room = socket.data.serverId;
   if (!code) return;
 
   const session = sessions.get(code);
@@ -105,13 +112,16 @@ function leaveVoiceWorld(socket) {
     session.radioChannel = 'none';
   }
 
-  socket.to('voice-world').emit('peer-left', { id: socket.id });
-  socket.leave('voice-world');
+  if (room) {
+    socket.to(`server:${room}`).emit('peer-left', { id: socket.id });
+    socket.leave(`server:${room}`);
+  }
   socket.data.code = null;
   socket.data.userId = null;
+  socket.data.serverId = null;
 }
 
-// 3. WEB: Připojení, změna vysílačky a přenos hlasu
+// 3. WEB: Připojení do místnosti konkrétního Roblox serveru
 io.on('connection', (socket) => {
   socket.on('join-with-code', (payload) => {
     const code = typeof payload === 'string' ? payload.trim() : (payload && String(payload.code).trim());
@@ -124,10 +134,23 @@ io.on('connection', (socket) => {
 
     leaveVoiceWorld(socket);
 
+    const room = session.serverId;
     const existingPeers = [];
+    const currentPositions = [];
+
     for (const otherSession of sessions.values()) {
-      if (otherSession.socketId && otherSession.socketId !== socket.id) {
-        existingPeers.push({ id: otherSession.socketId, userId: otherSession.userId });
+      if (otherSession.serverId === room) {
+        if (otherSession.socketId && otherSession.socketId !== socket.id) {
+          existingPeers.push({ id: otherSession.socketId, userId: otherSession.userId });
+        }
+        currentPositions.push({
+          userId: otherSession.userId,
+          x: otherSession.x,
+          y: otherSession.y,
+          z: otherSession.z,
+          inCallWith: otherSession.inCallWith,
+          radioChannel: otherSession.radioChannel
+        });
       }
     }
 
@@ -136,23 +159,16 @@ io.on('connection', (socket) => {
     session.radioChannel = 'none';
     socket.data.code = code;
     socket.data.userId = session.userId;
-    socket.join('voice-world');
-
-    const currentPositions = Array.from(sessions.values()).map((s) => ({
-      userId: s.userId,
-      x: s.x,
-      y: s.y,
-      z: s.z,
-      inCallWith: s.inCallWith,
-      radioChannel: s.radioChannel
-    }));
+    socket.data.serverId = room;
+    socket.join(`server:${room}`);
 
     socket.emit('joined', {
       userId: session.userId,
+      serverId: room,
       positions: currentPositions
     });
     socket.emit('existing-peers', existingPeers);
-    socket.to('voice-world').emit('peer-joined', { id: socket.id, userId: session.userId });
+    socket.to(`server:${room}`).emit('peer-joined', { id: socket.id, userId: session.userId });
   });
 
   socket.on('set-radio', (payload) => {
@@ -167,12 +183,13 @@ io.on('connection', (socket) => {
 
   socket.on('toggle-mute', (payload) => {
     const code = socket.data.code;
-    if (!code) return;
+    const room = socket.data.serverId;
+    if (!code || !room) return;
     const muted = Boolean(payload && payload.muted);
     const session = sessions.get(code);
     if (session) {
       session.muted = muted;
-      socket.to('voice-world').emit('peer-mute', { id: socket.id, userId: session.userId, muted });
+      socket.to(`server:${room}`).emit('peer-mute', { id: socket.id, userId: session.userId, muted });
     }
   });
 
@@ -187,5 +204,5 @@ io.on('connection', (socket) => {
 
 const port = Number(process.env.PORT) || 3000;
 server.listen(port, '0.0.0.0', () => {
-  console.log(`Emergency Czechia Voice Server running on port ${port}`);
+  console.log(`Emergency Czechia Multi-Server Voice running on port ${port}`);
 });
