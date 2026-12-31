@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10121a">
-  <title>Emergency Czechia • Voice & Vysílačky</title>
+  <meta name="theme-color" content="#0b1120">
+  <title>Emergency Czechia 🇨🇿 • Hlasová komunikace &amp; Vysílačky</title>
   <style>
     :root {
       color-scheme: dark;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-      background: #10121a;
-      color: #f1f2f8;
+      --cz-blue: #11457e;
+      --cz-red: #d7141a;
+      --bg: #0b1120;
+      --card: rgba(18, 25, 43, 0.96);
     }
     * { box-sizing: border-box; }
     body {
@@ -18,113 +20,196 @@
       margin: 0;
       display: grid;
       place-items: center;
-      padding: 28px 16px;
-      background: radial-gradient(ellipse at 50% 0, #1f2942 0, #151721 45%, #10121a 80%);
+      padding: 24px 16px;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(17, 69, 126, 0.45), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(215, 20, 26, 0.30), transparent 45%),
+        #0b1120;
     }
-    main { width: min(100%, 560px); }
-    .brand { margin: 0 0 18px; color: #a6a8b7; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    main { width: min(100%, 580px); }
+
+    /* Horní lišta s odkazem na hru */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+    .play-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+      transition: transform .15s, filter .15s;
+    }
+    .play-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
     .card {
-      padding: clamp(22px, 5vw, 36px);
-      border: 1px solid #303341;
+      position: relative;
+      overflow: hidden;
+      padding: clamp(22px, 5vw, 34px);
+      border: 1px solid #283552;
       border-radius: 22px;
-      background: rgba(25, 27, 38, .95);
-      box-shadow: 0 24px 80px #0005;
+      background: var(--card);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
     }
-    h1 { margin: 0; font-size: clamp(26px, 6vw, 34px); letter-spacing: -.03em; }
-    .intro { margin: 10px 0 24px; color: #a6a8b7; line-height: 1.5; font-size: 14px; }
-    label { display: block; margin-bottom: 8px; color: #d8d9e2; font-size: 13px; font-weight: 600; }
+    /* Česká trikolóra nahoře na kartě */
+    .tricolor {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      display: flex;
+    }
+    .tricolor span:nth-child(1) { flex: 1; background: #ffffff; }
+    .tricolor span:nth-child(2) { flex: 1; background: #d7141a; }
+    .tricolor span:nth-child(3) { flex: 1; background: #11457e; }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: .04em;
+    }
+    .badge.pcr { background: rgba(37, 99, 235, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge.hzs { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge.zzs { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+
+    h1 { margin: 0; font-size: clamp(25px, 6vw, 32px); letter-spacing: -.03em; }
+    .intro { margin: 8px 0 22px; color: #94a3b8; line-height: 1.5; font-size: 14px; }
+    label { display: block; margin-bottom: 8px; color: #cbd5e1; font-size: 13px; font-weight: 600; }
     input {
       width: 100%;
-      height: 52px;
+      height: 54px;
       padding: 0 16px;
-      border: 1px solid #414454;
+      border: 1px solid #334155;
       border-radius: 12px;
       outline: none;
-      background: #11131b;
-      color: white;
+      background: #090e1a;
+      color: #ffffff;
       font: inherit;
-      font-size: 22px;
-      letter-spacing: .24em;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: .26em;
       text-align: center;
     }
-    input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px #60a5fa2b; }
+    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
     .actions { display: flex; gap: 10px; margin-top: 14px; }
     button {
       min-height: 46px;
       padding: 0 16px;
       border: 0;
       border-radius: 11px;
-      background: #2563eb;
+      background: linear-gradient(135deg, #1d4ed8, #11457e);
       color: #fff;
       font: inherit;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      transition: background .15s, transform .15s;
+      transition: filter .15s, transform .15s;
     }
-    button:hover:not(:disabled) { background: #3b82f6; transform: translateY(-1px); }
+    button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
     button:disabled { cursor: not-allowed; opacity: .45; }
-    button.secondary { border: 1px solid #414454; background: #252835; }
-    button.secondary:hover:not(:disabled) { background: #303442; }
-    button.muted-active { background: #dc2626; border-color: #dc2626; }
-    #status { min-height: 22px; margin: 16px 0 0; color: #afb1c0; font-size: 13px; }
-    #status[data-kind="error"] { color: #ff888d; }
-    #status[data-kind="success"] { color: #7ce0ad; }
+    button.secondary { border: 1px solid #334155; background: #1e293b; }
+    button.secondary:hover:not(:disabled) { background: #293548; }
+    button.muted-active { background: #d7141a; border-color: #d7141a; }
+    #status { min-height: 22px; margin: 14px 0 0; color: #94a3b8; font-size: 13px; }
+    #status[data-kind="error"] { color: #f87171; font-weight: 600; }
+    #status[data-kind="success"] { color: #4ade80; font-weight: 600; }
 
     /* Vysílačky (skryté před zadáním kódu) */
     #radio-panel {
       display: none;
-      margin-top: 22px;
+      margin-top: 20px;
       padding: 16px;
-      border: 1px solid #34384a;
+      border: 1px solid #2c3a57;
       border-radius: 14px;
-      background: #171923;
+      background: #0f1626;
     }
-    .radio-title { font-size: 13px; font-weight: 700; color: #93c5fd; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .radio-title { font-size: 12px; font-weight: 800; color: #93c5fd; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .07em; }
     .radio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .radio-btn {
-      min-height: 40px;
-      background: #222533;
-      border: 1px solid #383c4e;
+      min-height: 42px;
+      background: #1a243b;
+      border: 1px solid #2e3d5c;
       font-size: 13px;
       font-weight: 600;
       text-align: left;
       padding: 0 12px;
     }
     .radio-btn.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
-    .radio-btn.off.active { background: #374151; border-color: #9ca3af; }
+    .radio-btn.off.active { background: #334155; border-color: #94a3b8; }
 
-    .divider { height: 1px; margin: 22px 0 18px; background: #303341; }
+    .divider { height: 1px; margin: 22px 0 16px; background: #26324a; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    h2 { margin: 0; font-size: 14px; }
-    #count { color: #a6a8b7; font-size: 12px; }
+    h2 { margin: 0; font-size: 14px; color: #e2e8f0; }
+    #count { color: #94a3b8; font-size: 12px; }
     #players { display: grid; gap: 8px; }
-    .empty { padding: 14px; border: 1px dashed #3b3e4c; border-radius: 11px; color: #858898; font-size: 13px; text-align: center; }
+    .empty { padding: 14px; border: 1px dashed #334155; border-radius: 11px; color: #64748b; font-size: 13px; text-align: center; }
     .player {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 11px 14px;
-      border: 1px solid #343746;
+      border: 1px solid #283552;
       border-radius: 11px;
-      background: #20222e;
+      background: #141d31;
       font-size: 13px;
     }
-    .player small { color: #a6a8b7; }
-    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #64d99b; }
+    .player small { color: #94a3b8; }
+    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #4ade80; }
     .dot.muted { background: #ef4444; }
-    @media (max-width: 460px) { .actions, .radio-grid { grid-template-columns: 1fr; flex-direction: column; } }
+    @media (max-width: 480px) { .actions, .radio-grid { grid-template-columns: 1fr; flex-direction: column; } }
   </style>
 </head>
 <body>
   <main>
-    <p class="brand">Emergency Czechia • Voice</p>
+    <div class="top-bar">
+      <div class="brand">🇨🇿 Emergency Czechia • RP Voice</div>
+      <a class="play-link" href="https://www.roblox.com/games/112325280155333/Emergency-Czechia" target="_blank" rel="noopener">
+        ▶ Hrát na Robloxu
+      </a>
+    </div>
+
     <section class="card">
-      <h1>Hlasová komunikace</h1>
-      <p class="intro">Nejdříve zadej 6místný kód ze hry. Po připojení se ti odemkne proximity chat, telefon i vysílačky IZS.</p>
+      <div class="tricolor"><span></span><span></span><span></span></div>
+      <div class="badges">
+        <span class="badge pcr">🚓 PČR</span>
+        <span class="badge hzs">🚒 HZS</span>
+        <span class="badge zzs">🚑 ZZS</span>
+      </div>
+
+      <h1>Komunikace IZS &amp; RP</h1>
+      <p class="intro">Nejdříve zadej 6místný kód ze hry. Automaticky se připojíš na svůj herní server a odemkneš vysílačky i telefon.</p>
       
       <form id="join-form">
-        <label for="code">6místný kód ze hry</label>
+        <label for="code">6místný kód z obrazovky ve hře</label>
         <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
         <div class="actions">
           <button id="connect" type="submit">Připojit mikrofon</button>
@@ -132,15 +217,15 @@
           <button id="disconnect" class="secondary" type="button" disabled>Odpojit</button>
         </div>
       </form>
-      <p id="status">Zadej 6místný kód z obrazovky v Robloxu.</p>
+      <p id="status">Čekám na zadání kódu z Robloxu.</p>
 
-      <!-- VYSÍLAČKY (Zobrazí se až po zadání kódu!) -->
+      <!-- VYSÍLAČKY (Odemknou se až po zadání kódu!) -->
       <div id="radio-panel">
         <p class="radio-title">📻 Vysílačka IZS (naladěný kanál)</p>
         <div class="radio-grid">
           <button type="button" class="radio-btn off active" data-channel="none" onclick="selectRadio('none', this)">🔇 Vypnuto (jen okolí)</button>
           <button type="button" class="radio-btn" data-channel="operacni" onclick="selectRadio('operacni', this)">📡 Operační středisko</button>
-          <button type="button" class="radio-btn" data-channel="pcr" onclick="selectRadio('pcr', this)">🚓 PČR (Policie)</button>
+          <button type="button" class="radio-btn" data-channel="pcr" onclick="selectRadio('pcr', this)">🚓 PČR (Policie ČR)</button>
           <button type="button" class="radio-btn" data-channel="hzs" onclick="selectRadio('hzs', this)">🚒 HZS (Hasiči)</button>
           <button type="button" class="radio-btn" data-channel="zzs" onclick="selectRadio('zzs', this)">🚑 ZZS (Záchranka)</button>
           <button type="button" class="radio-btn" data-channel="mp" onclick="selectRadio('mp', this)">🛡️ Městská policie</button>
@@ -149,10 +234,10 @@
 
       <div class="divider"></div>
       <div class="section-heading">
-        <h2>Připojení hráči</h2>
+        <h2>Hráči na tvém serveru</h2>
         <span id="count">0 připojeno</span>
       </div>
-      <div id="players"><div class="empty">Hráči se zobrazí po připojení.</div></div>
+      <div id="players"><div class="empty">Hráči ze stejného serveru se zobrazí po připojení.</div></div>
     </section>
   </main>
 
@@ -207,7 +292,7 @@
       countElement.textContent = `${rows.length} připojeno`;
 
       if (!rows.length) {
-        playersElement.innerHTML = '<div class="empty">Hráči se zobrazí po připojení.</div>';
+        playersElement.innerHTML = '<div class="empty">Hráči ze stejného serveru se zobrazí po připojení.</div>';
         return;
       }
 
@@ -237,7 +322,7 @@
         } else if (pos) {
           detail.textContent = 'V dosahu okolí';
         } else {
-          detail.textContent = 'Čekání na pozici';
+          detail.textContent = 'Načítání pozice…';
         }
 
         row.append(name, detail);
@@ -254,19 +339,16 @@
         return;
       }
 
-      // 1. Telefonní hovor = 100 % hlasitost
       if (localPosition.inCallWith && localPosition.inCallWith === String(peer.userId)) {
         peer.audio.volume = 1;
         return;
       }
 
-      // 2. Stejný kanál vysílačky IZS = 100 % hlasitost po celé mapě
       if (myRadio !== 'none' && remotePosition.radioChannel === myRadio) {
         peer.audio.volume = 1;
         return;
       }
 
-      // 3. Jinak klasický proximity chat podle vzdálenosti (max 50 studů)
       const dx = localPosition.x - remotePosition.x;
       const dy = localPosition.y - remotePosition.y;
       const dz = localPosition.z - remotePosition.z;
@@ -394,8 +476,8 @@
         muteButton.disabled = false;
         disconnectButton.disabled = false;
         codeInput.disabled = true;
-        radioPanel.style.display = 'block'; // Odemkne vysílačky až po zadání kódu!
-        setStatus('Připojeno! Nyní si můžeš vybrat kanál vysílačky.', 'success');
+        radioPanel.style.display = 'block';
+        setStatus('Připojeno k serveru! Vyber si kanál vysílačky.', 'success');
         renderPlayers();
         updateAllVolumes();
       });
