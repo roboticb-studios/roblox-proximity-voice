@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="cs">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,25 +96,25 @@
   <main>
     <p class="brand">Roblox • Voice</p>
     <section class="card" aria-labelledby="title">
-      <h1 id="title">Talk in-game.</h1>
-      <p class="intro">Join your Roblox server and hear nearby players. Voice gets quieter as players move away.</p>
+      <h1 id="title">Mluv ve hře.</h1>
+      <p class="intro">Zadej kód ze hry a slyš hráče kolem sebe – nebo jim zavolej přes herní mobil na jakoukoliv vzdálenost.</p>
       <form id="join-form">
-        <label for="code">6-digit server code</label>
+        <label for="code">6místný kód ze hry</label>
         <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required aria-describedby="status">
         <div class="actions">
-          <button id="connect" type="submit">Enable mic &amp; connect</button>
-          <button id="mute" class="secondary" type="button" disabled>Mute</button>
-          <button id="disconnect" class="secondary" type="button" disabled>Disconnect</button>
+          <button id="connect" type="submit">Zapnout mikrofon &amp; připojit</button>
+          <button id="mute" class="secondary" type="button" disabled>Ztlumit</button>
+          <button id="disconnect" class="secondary" type="button" disabled>Odpojit</button>
         </div>
       </form>
-      <p id="status" role="status" aria-live="polite">Enter the code shown in your Roblox game.</p>
+      <p id="status" role="status" aria-live="polite">Zadej 6místný kód z obrazovky v Robloxu.</p>
       <div class="divider"></div>
       <div class="section-heading">
-        <h2>Nearby players</h2>
-        <span id="count">0 connected</span>
+        <h2>Připojení hráči</h2>
+        <span id="count">0 připojeno</span>
       </div>
-      <div id="players"><div class="empty">Players will appear when they join.</div></div>
-      <p class="note">Allow microphone access when prompted. Audio is connected peer-to-peer; a TURN service may be needed for some networks.</p>
+      <div id="players"><div class="empty">Hráči se zobrazí po připojení.</div></div>
+      <p class="note">Při výzvě povol přístup k mikrofonu v prohlížeči (web musí běžet přes HTTPS).</p>
     </section>
   </main>
   <script src="/socket.io/socket.io.js"></script>
@@ -144,11 +144,13 @@
       const rows = [];
       if (myUserId) rows.push({ userId: myUserId, self: true, muted });
       for (const peer of peers.values()) rows.push(peer);
-      countElement.textContent = `${rows.length} connected`;
+      countElement.textContent = `${rows.length} připojeno`;
       if (!rows.length) {
-        playersElement.innerHTML = '<div class="empty">Players will appear when they join.</div>';
+        playersElement.innerHTML = '<div class="empty">Hráči se zobrazí po připojení.</div>';
         return;
       }
+
+      const localPos = positions.get(String(myUserId));
 
       playersElement.replaceChildren(...rows.map((player) => {
         const row = document.createElement('div');
@@ -156,10 +158,11 @@
         const name = document.createElement('span');
         const dot = document.createElement('i');
         dot.className = `dot${player.muted ? ' muted' : ''}`;
-        name.append(dot, document.createTextNode(`${player.self ? 'You' : 'Player'} · ${player.userId}`));
+        name.append(dot, document.createTextNode(`${player.self ? 'Ty' : 'Hráč'} · ${player.userId}`));
         const detail = document.createElement('small');
         const position = positions.get(String(player.userId));
-        detail.textContent = player.muted ? 'Muted' : position ? 'In range' : 'Waiting for position';
+        const onPhone = !player.self && localPos && localPos.inCallWith === String(player.userId);
+        detail.textContent = player.muted ? 'Ztlumeno' : onPhone ? '📞 Na telefonu (100 %)' : position ? 'V dosahu' : 'Čekání na pozici';
         row.append(name, detail);
         return row;
       }));
@@ -173,6 +176,13 @@
         peer.audio.volume = 1;
         return;
       }
+
+      // Pokud spolu hráči telefonují přes mobil v Robloxu, hlasitost je 100 % na jakoukoliv dálku
+      if (localPosition.inCallWith && localPosition.inCallWith === String(peer.userId)) {
+        peer.audio.volume = 1;
+        return;
+      }
+
       const dx = localPosition.x - remotePosition.x;
       const dy = localPosition.y - remotePosition.y;
       const dz = localPosition.z - remotePosition.z;
@@ -270,7 +280,7 @@
       }
       myUserId = null;
       muted = false;
-      muteButton.textContent = 'Mute';
+      muteButton.textContent = 'Ztlumit';
       muteButton.disabled = true;
       disconnectButton.disabled = true;
       connectButton.disabled = false;
@@ -283,19 +293,20 @@
       event.preventDefault();
       const code = codeInput.value.trim();
       if (!/^\d{6}$/.test(code)) {
-        setStatus('Enter a valid 6-digit code.', 'error');
+        setStatus('Zadej platný 6místný kód.', 'error');
         return;
       }
       connectButton.disabled = true;
-      setStatus('Requesting microphone access…');
+      setStatus('Žádám o přístup k mikrofonu…');
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (error) {
         connectButton.disabled = false;
-        setStatus(`Microphone access failed: ${error.message}`, 'error');
+        setStatus(`Chyba mikrofonu: Povol mikrofon v prohlížeči (ikona zámku nahoře) i v nastavení Windows. (${error.message})`, 'error');
         return;
       }
 
+      if (socket) socket.disconnect();
       socket = io();
       socket.on('connect', () => socket.emit('join-with-code', { code }));
       socket.on('joined', (data) => {
@@ -304,19 +315,19 @@
         muteButton.disabled = false;
         disconnectButton.disabled = false;
         codeInput.disabled = true;
-        setStatus('Connected. Your microphone is live.', 'success');
+        setStatus('Připojeno! Tvůj mikrofon je aktivní a hra je odemčená.', 'success');
         renderPlayers();
         updateAllVolumes();
       });
       socket.on('existing-peers', (existingPeers) => {
-        for (const peer of existingPeers) startOffer(peer.id, peer.userId).catch((error) => setStatus(`Could not connect to a player: ${error.message}`, 'error'));
+        for (const peer of existingPeers) startOffer(peer.id, peer.userId).catch((error) => setStatus(`Chyba spojení s hráčem: ${error.message}`, 'error'));
       });
       socket.on('peer-joined', (peer) => {
         peers.set(peer.id, { pc: null, userId: String(peer.userId), muted: false, audio: null, pendingCandidates: [] });
         renderPlayers();
       });
       socket.on('signal', (message) => {
-        handleSignal(message).catch((error) => setStatus(`WebRTC connection error: ${error.message}`, 'error'));
+        handleSignal(message).catch((error) => setStatus(`Chyba WebRTC: ${error.message}`, 'error'));
       });
       socket.on('peer-left', ({ id }) => removePeer(id));
       socket.on('peer-mute', ({ id, muted: peerMuted }) => {
@@ -330,17 +341,23 @@
         for (const player of players) positions.set(String(player.userId), player);
         updateAllVolumes();
       });
-      socket.on('voice-error', ({ message }) => setStatus(message, 'error'));
-      socket.on('disconnect', () => {
-        if (localStream) setStatus('Connection lost. Reconnect to continue.', 'error');
+      socket.on('voice-error', ({ message }) => {
+        connectButton.disabled = false;
+        setStatus(message, 'error');
       });
-      socket.on('connect_error', (error) => setStatus(`Could not connect: ${error.message}`, 'error'));
+      socket.on('disconnect', () => {
+        if (localStream) setStatus('Spojení ztraceno. Připoj se znovu.', 'error');
+      });
+      socket.on('connect_error', (error) => {
+        connectButton.disabled = false;
+        setStatus(`Nelze se připojit k serveru: ${error.message}`, 'error');
+      });
     });
 
     muteButton.addEventListener('click', () => {
       muted = !muted;
       for (const track of localStream.getAudioTracks()) track.enabled = !muted;
-      muteButton.textContent = muted ? 'Unmute' : 'Mute';
+      muteButton.textContent = muted ? 'Zapnout mikrofon' : 'Ztlumit';
       if (socket) socket.emit('toggle-mute', { muted });
       renderPlayers();
     });
