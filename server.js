@@ -10,7 +10,7 @@ const io = new Server(server, {
   cors: { origin: true }
 });
 
-// code -> { userId, serverId, x, y, z, muted, socketId, inCallWith, radioChannel }
+// code -> { userId, serverId, x, y, z, muted, socketId, inCallWith, radioChannel, lastSeen }
 const sessions = new Map();
 
 app.use(cors());
@@ -44,28 +44,19 @@ function getRoomPositions(room) {
   return list;
 }
 
-// Odpojí hráče z webu i ze seznamu relací, když opustí Roblox
-function kickPlayerFromWeb(userId, room) {
-  const uid = String(userId);
-  for (const [code, session] of sessions.entries()) {
-    if (session.userId === uid && (!room || session.serverId === room)) {
-      const targetSocketId = session.socketId;
-      const targetRoom = session.serverId;
-      sessions.delete(code);
+function kickPlayerFromWeb(code, reason) {
+  const session = sessions.get(code);
+  if (!session) return;
 
-      if (targetSocketId) {
-        const clientSocket = io.sockets.sockets.get(targetSocketId);
-        if (clientSocket) {
-          clientSocket.emit('force-disconnect', {
-            message: 'Byl jsi odpojen, protože jsi opustil hru v Robloxu.'
-          });
-          clientSocket.disconnect(true);
-        }
-        io.to(`server:${targetRoom}`).emit('peer-left', { id: targetSocketId });
-      }
-      io.to(`server:${targetRoom}`).emit('positions-update', getRoomPositions(targetRoom));
+  if (session.socketId) {
+    const targetSocket = io.sockets.sockets.get(session.socketId);
+    if (targetSocket) {
+      targetSocket.emit('force-disconnect', { reason: reason || 'Odpojil ses ze hry v Robloxu.' });
+      targetSocket.leave(`server:${session.serverId}`);
     }
+    io.to(`server:${session.serverId}`).emit('peer-left', { id: session.socketId });
   }
+  sessions.delete(code);
 }
 
 // 1. ROBLOX: Registrace 6místného kódu
@@ -79,7 +70,9 @@ app.post('/register-code', (req, res) => {
   const room = String(serverId || 'studio-test-server');
 
   for (const [oldCode, s] of sessions.entries()) {
-    if (s.userId === id) sessions.delete(oldCode);
+    if (s.userId === id) {
+      kickPlayerFromWeb(oldCode, 'Nové přihlášení ze hry.');
+    }
   }
 
   sessions.set(code, {
@@ -91,22 +84,29 @@ app.post('/register-code', (req, res) => {
     muted: false,
     socketId: null,
     inCallWith: null,
-    radioChannel: 'none'
+    radioChannel: 'none',
+    lastSeen: Date.now()
   });
 
   return res.json({ ok: true });
 });
 
-// 2. ROBLOX: Okamžité odpojení hráče při odchodu ze hry
+// 2. ROBLOX: Okamžité odpojení hráče z webu při odchodu ze hry
 app.post('/player-left', (req, res) => {
   const { userId, serverId } = req.body || {};
-  if (validUserId(userId)) {
-    kickPlayerFromWeb(String(userId), serverId ? String(serverId) : null);
+  const id = String(userId || '');
+  const room = String(serverId || 'studio-test-server');
+
+  for (const [code, s] of sessions.entries()) {
+    if (s.userId === id && s.serverId === room) {
+      kickPlayerFromWeb(code, 'Opustil jsi hru v Robloxu.');
+    }
   }
+  io.to(`server:${room}`).emit('positions-update', getRoomPositions(room));
   return res.json({ ok: true });
 });
 
-// 3. ROBLOX: Synchronizace pozic, hovorů a kontrola odpojených hráčů
+// 3. ROBLOX: Synchronizace pozic, hovorů a stavu mikrofonů
 app.post('/roblox-sync', (req, res) => {
   const players = req.body && req.body.players;
   const activeCalls = (req.body && req.body.activeCalls) || {};
@@ -116,13 +116,13 @@ app.post('/roblox-sync', (req, res) => {
     return res.status(400).json({ error: 'players must be an array' });
   }
 
-  const activeUserIds = new Set();
   const muteStatuses = {};
+  const onlineIds = new Set();
 
   for (const input of players) {
     if (!input || !validUserId(input.userId)) continue;
     const uid = String(input.userId);
-    activeUserIds.add(uid);
+    onlineIds.add(uid);
 
     for (const session of sessions.values()) {
       if (session.userId === uid && session.serverId === room) {
@@ -130,6 +130,7 @@ app.post('/roblox-sync', (req, res) => {
         session.y = Number(input.y) || 0;
         session.z = Number(input.z) || 0;
         session.inCallWith = activeCalls[uid] ? String(activeCalls[uid]) : null;
+        session.lastSeen = Date.now();
 
         if (session.socketId) {
           muteStatuses[uid] = session.muted;
@@ -139,9 +140,9 @@ app.post('/roblox-sync', (req, res) => {
   }
 
   // Pojistka: Pokud hráč na tomto Roblox serveru už není, odpojíme ho i z webu
-  for (const session of Array.from(sessions.values())) {
-    if (session.serverId === room && !activeUserIds.has(session.userId)) {
-      kickPlayerFromWeb(session.userId, room);
+  for (const [code, session] of sessions.entries()) {
+    if (session.serverId === room && !onlineIds.has(session.userId) && (Date.now() - session.lastSeen > 3000)) {
+      kickPlayerFromWeb(code, 'Odpojil ses ze hry v Robloxu.');
     }
   }
 
@@ -176,7 +177,7 @@ io.on('connection', (socket) => {
     const session = sessions.get(code);
 
     if (!session) {
-      socket.emit('voice-error', { message: 'Neplatný kód! Zkontroluj číslo v Robloxu.' });
+      socket.emit('voice-error', { message: 'Neplatný kód nebo už nejsi ve hře!' });
       return;
     }
 
