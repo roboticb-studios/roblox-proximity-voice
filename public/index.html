@@ -3,571 +3,296 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1120">
-  <title>Emergency Czechia 🇨🇿 • Hlasová komunikace &amp; Vysílačky</title>
+  <title>Emergency Czechia • Komunikace IZS</title>
   <style>
-    :root {
-      color-scheme: dark;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-      --bg: #0b1120;
-      --card: rgba(18, 25, 43, 0.96);
-    }
     * { box-sizing: border-box; }
     body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
-      color: #f8fafc;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(17, 69, 126, 0.45), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(215, 20, 26, 0.30), transparent 45%),
-        #0b1120;
+      min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif; color: #f8fafc;
+      background: radial-gradient(circle at 20% 20%, #11457e66, transparent 45%),
+                  radial-gradient(circle at 80% 80%, #d7141a44, transparent 45%), #0b1120;
     }
-    main { width: min(100%, 580px); }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: #e2e8f0;
-    }
-    .play-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 99px;
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #fff;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
-      transition: transform .15s, filter .15s;
-    }
-    .play-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
-
+    main { width: min(100%, 560px); }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+    .play { padding: 8px 14px; border-radius: 99px; background: #16a34a; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; }
     .card {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(22px, 5vw, 34px);
-      border: 1px solid #283552;
-      border-radius: 22px;
-      background: var(--card);
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+      position: relative; overflow: hidden; padding: 28px; border-radius: 20px;
+      border: 1px solid #283552; background: #12192bf2; box-shadow: 0 20px 60px #0008;
     }
-    .tricolor {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 5px;
-      display: flex;
-    }
-    .tricolor span:nth-child(1) { flex: 1; background: #ffffff; }
-    .tricolor span:nth-child(2) { flex: 1; background: #d7141a; }
-    .tricolor span:nth-child(3) { flex: 1; background: #11457e; }
-
-    .badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 6px;
-      letter-spacing: .04em;
-    }
-    .badge.pcr { background: rgba(37, 99, 235, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
-    .badge.hzs { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .badge.zzs { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
-
-    h1 { margin: 0; font-size: clamp(25px, 6vw, 32px); letter-spacing: -.03em; }
-    .intro { margin: 8px 0 22px; color: #94a3b8; line-height: 1.5; font-size: 14px; }
-    label { display: block; margin-bottom: 8px; color: #cbd5e1; font-size: 13px; font-weight: 600; }
+    .flag { position: absolute; top: 0; left: 0; right: 0; height: 5px; display: flex; }
+    .flag span:nth-child(1) { flex: 1; background: #fff; }
+    .flag span:nth-child(2) { flex: 1; background: #d7141a; }
+    .flag span:nth-child(3) { flex: 1; background: #11457e; }
+    h1 { margin: 4px 0 8px; font-size: 26px; }
+    p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 14px; }
     input {
-      width: 100%;
-      height: 54px;
-      padding: 0 16px;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      outline: none;
-      background: #090e1a;
-      color: #ffffff;
-      font: inherit;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: .26em;
-      text-align: center;
+      width: 100%; height: 52px; border-radius: 12px; border: 1px solid #334155;
+      background: #090e1a; color: #fff; font-size: 24px; font-weight: 800;
+      letter-spacing: .25em; text-align: center;
     }
-    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
-    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
     button {
-      min-height: 46px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #1d4ed8, #11457e);
-      color: #fff;
-      font: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: filter .15s, transform .15s;
+      min-height: 44px; padding: 0 15px; border: 0; border-radius: 10px;
+      background: #1d4ed8; color: #fff; font-weight: 700; cursor: pointer;
     }
-    button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
-    button:disabled { cursor: not-allowed; opacity: .45; }
-    button.secondary { border: 1px solid #334155; background: #1e293b; }
-    button.secondary:hover:not(:disabled) { background: #293548; }
-    button.muted-active { background: #d7141a; border-color: #d7141a; }
-    #status { min-height: 22px; margin: 14px 0 0; color: #94a3b8; font-size: 13px; }
-    #status[data-kind="error"] { color: #f87171; font-weight: 600; }
-    #status[data-kind="success"] { color: #4ade80; font-weight: 600; }
-
-    #unlock-audio-btn {
-      display: none;
-      width: 100%;
-      margin-top: 12px;
-      background: linear-gradient(135deg, #eab308, #ca8a04);
-      color: #090e1a;
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button.sec { background: #1e293b; border: 1px solid #334155; }
+    button.red { background: #d7141a; }
+    #status { margin: 14px 0 0; font-size: 13px; color: #94a3b8; }
+    #status[data-k="err"] { color: #f87171; font-weight: 600; }
+    #status[data-k="ok"] { color: #4ade80; font-weight: 600; }
+    #unlockBtn { display: none; width: 100%; margin-top: 10px; background: #eab308; color: #090e1a; }
+    #radioBox { display: none; margin-top: 18px; padding: 14px; border-radius: 12px; background: #0f1626; border: 1px solid #2c3a57; }
+    .rGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .rBtn { background: #1a243b; border: 1px solid #2e3d5c; text-align: left; font-size: 13px; }
+    .rBtn.active { background: #1d4ed8; border-color: #60a5fa; }
+    hr { border: 0; border-top: 1px solid #26324a; margin: 20px 0 14px; }
+    .pRow {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: #141d31; margin-top: 8px; font-size: 13px;
     }
-
-    #radio-panel {
-      display: none;
-      margin-top: 20px;
-      padding: 16px;
-      border: 1px solid #2c3a57;
-      border-radius: 14px;
-      background: #0f1626;
-    }
-    .radio-title { font-size: 12px; font-weight: 800; color: #93c5fd; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .07em; }
-    .radio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .radio-btn {
-      min-height: 42px;
-      background: #1a243b;
-      border: 1px solid #2e3d5c;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: left;
-      padding: 0 12px;
-    }
-    .radio-btn.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
-    .radio-btn.off.active { background: #334155; border-color: #94a3b8; }
-
-    .divider { height: 1px; margin: 22px 0 16px; background: #26324a; }
-    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    h2 { margin: 0; font-size: 14px; color: #e2e8f0; }
-    #count { color: #94a3b8; font-size: 12px; }
-    #players { display: grid; gap: 8px; }
-    .empty { padding: 14px; border: 1px dashed #334155; border-radius: 11px; color: #64748b; font-size: 13px; text-align: center; }
-    .player {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border: 1px solid #283552;
-      border-radius: 11px;
-      background: #141d31;
-      font-size: 13px;
-    }
-    .player small { color: #94a3b8; text-align: right; }
-    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #4ade80; }
-    .dot.muted { background: #ef4444; }
-    @media (max-width: 480px) { .actions, .radio-grid { grid-template-columns: 1fr; flex-direction: column; } }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: 8px; }
+    .dot.m { background: #ef4444; }
   </style>
 </head>
 <body>
   <main>
-    <div class="top-bar">
-      <div class="brand">🇨🇿 Emergency Czechia • RP Voice</div>
-      <a class="play-link" href="https://roblox.com" target="_blank" rel="noopener">
-        ▶ Hrát na Robloxu
-      </a>
+    <div class="top">
+      <strong>🇨🇿 Emergency Czechia</strong>
+      <a class="play" href="https://roblox.com" target="_blank" rel="noopener">▶ Hrát hru</a>
     </div>
-
     <section class="card">
-      <div class="tricolor"><span></span><span></span><span></span></div>
-      <div class="badges">
-        <span class="badge pcr">🚓 PČR</span>
-        <span class="badge hzs">🚒 HZS</span>
-        <span class="badge zzs">🚑 ZZS</span>
-      </div>
-
-      <h1>Komunikace IZS &amp; RP</h1>
-      <p class="intro">Nejdříve zadej 6místný kód ze hry. Automaticky se připojíš na svůj herní server a odemkneš vysílačky i telefon.</p>
-      
-      <form id="join-form">
-        <label for="code">6místný kód z obrazovky ve hře</label>
-        <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
-        <div class="actions">
-          <button id="connect" type="submit">Připojit mikrofon</button>
-          <button id="mute" class="secondary" type="button" disabled>Ztlumit</button>
-          <button id="disconnect" class="secondary" type="button" disabled>Odpojit</button>
+      <div class="flag"><span></span><span></span><span></span></div>
+      <h1>Hlasová relace IZS</h1>
+      <p class="sub">Zadej 6místný párovací kód z obrazovky ve hře.</p>
+      <form id="f">
+        <input id="code" maxlength="6" inputmode="numeric" placeholder="000000" required>
+        <div class="row">
+          <button id="btnConn" type="submit">Připojit mikrofon</button>
+          <button id="btnMute" class="sec" type="button" disabled>Ztlumit</button>
+          <button id="btnDisc" class="sec" type="button" disabled>Odpojit</button>
         </div>
       </form>
-      <p id="status">Čekám na zadání kódu z Robloxu.</p>
-      <button id="unlock-audio-btn" type="button" onclick="resumeAllAudio()">🔊 Klikni pro povolení zvuku od ostatních hráčů</button>
+      <p id="status">Čekám na zadání kódu ze hry.</p>
+      <button id="unlockBtn" type="button">🔊 Povolit zvuk od hráčů</button>
 
-      <div id="radio-panel">
-        <p class="radio-title">📻 Vysílačka IZS (naladěný kanál)</p>
-        <div class="radio-grid">
-          <button type="button" class="radio-btn off active" data-channel="none" onclick="selectRadio('none', this)">🔇 Vypnuto (jen okolí)</button>
-          <button type="button" class="radio-btn" data-channel="operacni" onclick="selectRadio('operacni', this)">📡 Operační středisko</button>
-          <button type="button" class="radio-btn" data-channel="pcr" onclick="selectRadio('pcr', this)">🚓 PČR (Policie ČR)</button>
-          <button type="button" class="radio-btn" data-channel="hzs" onclick="selectRadio('hzs', this)">🚒 HZS (Hasiči)</button>
-          <button type="button" class="radio-btn" data-channel="zzs" onclick="selectRadio('zzs', this)">🚑 ZZS (Záchranka)</button>
-          <button type="button" class="radio-btn" data-channel="mp" onclick="selectRadio('mp', this)">🛡️ Městská policie</button>
+      <div id="radioBox">
+        <strong style="font-size:12px;color:#93c5fd;">📻 VYSÍLAČKA IZS</strong>
+        <div class="rGrid">
+          <button type="button" class="rBtn active" data-ch="none">🔇 Vypnuto (okolí)</button>
+          <button type="button" class="rBtn" data-ch="operacni">📡 Operační</button>
+          <button type="button" class="rBtn" data-ch="pcr">🚓 PČR</button>
+          <button type="button" class="rBtn" data-ch="hzs">🚒 HZS</button>
+          <button type="button" class="rBtn" data-ch="zzs">🚑 ZZS</button>
+          <button type="button" class="rBtn" data-ch="mp">🛡️ Městská policie</button>
         </div>
       </div>
 
-      <div class="divider"></div>
-      <div class="section-heading">
-        <h2>Hráči na tvém serveru</h2>
-        <span id="count">0 připojeno</span>
+      <hr>
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <strong>Hráči na serveru</strong><span id="cnt">0 připojeno</span>
       </div>
-      <div id="players"><div class="empty">Hráči ze stejného serveru se zobrazí po připojení.</div></div>
+      <div id="list"></div>
     </section>
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    const form = document.querySelector('#join-form');
-    const codeInput = document.querySelector('#code');
-    const connectButton = document.querySelector('#connect');
-    const muteButton = document.querySelector('#mute');
-    const disconnectButton = document.querySelector('#disconnect');
-    const statusElement = document.querySelector('#status');
-    const unlockAudioBtn = document.querySelector('#unlock-audio-btn');
-    const radioPanel = document.querySelector('#radio-panel');
-    const playersElement = document.querySelector('#players');
-    const countElement = document.querySelector('#count');
+    const f = document.getElementById('f');
+    const codeEl = document.getElementById('code');
+    const btnConn = document.getElementById('btnConn');
+    const btnMute = document.getElementById('btnMute');
+    const btnDisc = document.getElementById('btnDisc');
+    const statusEl = document.getElementById('status');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const radioBox = document.getElementById('radioBox');
+    const listEl = document.getElementById('list');
+    const cntEl = document.getElementById('cnt');
 
-    const MAX_DISTANCE = 60; // Zvětšený dosah na 60 studů pro plynulejší slyšitelnost
-    const RTC_CONFIG = {
-      iceServers: [
-        { urls: 'stun:google.com' },
-        { urls: 'stun:google.com' },
-        { urls: 'stun:cloudflare.com' }
-      ]
-    };
-
-    const RADIO_NAMES = {
-      none: '',
-      operacni: '📡 Operační',
-      pcr: '🚓 PČR',
-      hzs: '🚒 HZS',
-      zzs: '🚑 ZZS',
-      mp: '🛡️ MP'
-    };
-
+    const MAX_DIST = 60;
+    const ICE = { iceServers: [{ urls: 'stun:google.com' }, { urls: 'stun:cloudflare.com' }] };
     const peers = new Map();
-    const positions = new Map();
-    let socket;
-    let localStream;
-    let muted = false;
-    let myUserId = null;
-    let myRadio = 'none';
+    const posMap = new Map();
+    let socket, stream, myId = null, muted = false, radio = 'none';
 
-    function setStatus(message, kind = '') {
-      statusElement.textContent = message;
-      statusElement.dataset.kind = kind;
+    function msg(t, k = '') { statusEl.textContent = t; statusEl.dataset.k = k; }
+
+    unlockBtn.onclick = () => {
+      for (const p of peers.values()) if (p.audio) p.audio.play().catch(() => {});
+      unlockBtn.style.display = 'none';
+    };
+
+    document.querySelectorAll('.rBtn').forEach(b => {
+      b.onclick = () => {
+        if (!socket || !myId) return;
+        radio = b.dataset.ch;
+        document.querySelectorAll('.rBtn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        socket.emit('set-radio', { channel: radio });
+        refreshAudio();
+      };
+    });
+
+    function getPeerInfo(uid) {
+      const me = posMap.get(String(myId));
+      const he = posMap.get(String(uid));
+      if (!me || !he) return { vol: 1, txt: 'Spojeno' };
+      if (me.inCallWith && me.inCallWith === String(uid)) return { vol: 1, txt: '📞 Na telefonu (100 %)' };
+      if (radio !== 'none' && he.radioChannel === radio) return { vol: 1, txt: '📻 Vysílačka (100 %)' };
+      const d = Math.round(Math.hypot(me.x - he.x, me.y - he.y, me.z - he.z));
+      const v = Math.max(0, Math.min(1, 1 - d / MAX_DIST));
+      const pct = Math.round(v * 100);
+      return { vol: v, txt: pct > 0 ? `${d} studů (${pct} %)` : `Mimo dosah (${d} studů)` };
     }
 
-    function resumeAllAudio() {
-      for (const peer of peers.values()) {
-        if (peer.audio) {
-          peer.audio.play().catch(() => {});
-        }
+    function refreshAudio() {
+      for (const p of peers.values()) {
+        if (p.audio) p.audio.volume = getPeerInfo(p.userId).vol;
       }
-      unlockAudioBtn.style.display = 'none';
+      render();
     }
 
-    function selectRadio(channel, btnElement) {
-      if (!socket || !myUserId) return;
-      myRadio = channel;
-      document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('active'));
-      btnElement.classList.add('active');
-      socket.emit('set-radio', { channel });
-      updateAllVolumes();
-    }
-
-    function calculatePeerState(peerUserId) {
-      const localPos = positions.get(String(myUserId));
-      const remotePos = positions.get(String(peerUserId));
-
-      if (!localPos || !remotePos) {
-        return { volume: 1, label: 'Spojeno (čekám na pohyb)', distance: null };
-      }
-
-      if (localPos.inCallWith && localPos.inCallWith === String(peerUserId)) {
-        return { volume: 1, label: '📞 Na telefonu (100 %)', distance: 0 };
-      }
-
-      if (myRadio !== 'none' && remotePos.radioChannel === myRadio) {
-        return { volume: 1, label: `${RADIO_NAMES[myRadio]} · Vysílačka (100 %)`, distance: 0 };
-      }
-
-      const dx = localPos.x - remotePos.x;
-      const dy = localPos.y - remotePos.y;
-      const dz = localPos.z - remotePos.z;
-      const dist = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
-      const vol = Math.max(0, Math.min(1, 1 - dist / MAX_DISTANCE));
-      const pct = Math.round(vol * 100);
-
-      if (pct > 0) {
-        return { volume: vol, label: `V dosahu · ${dist} studů (${pct} %)`, distance: dist };
-      } else {
-        return { volume: 0, label: `Mimo dosah · ${dist} studů (0 %)`, distance: dist };
-      }
-    }
-
-    function renderPlayers() {
+    function render() {
       const rows = [];
-      if (myUserId) rows.push({ userId: myUserId, self: true, muted });
-      for (const peer of peers.values()) rows.push(peer);
-      countElement.textContent = `${rows.length} připojeno`;
-
-      if (!rows.length) {
-        playersElement.innerHTML = '<div class="empty">Hráči ze stejného serveru se zobrazí po připojení.</div>';
-        return;
-      }
-
-      playersElement.replaceChildren(...rows.map((player) => {
-        const row = document.createElement('div');
-        row.className = 'player';
-        const name = document.createElement('span');
+      if (myId) rows.push({ userId: myId, self: true, muted });
+      for (const p of peers.values()) rows.push(p);
+      cntEl.textContent = `${rows.length} připojeno`;
+      listEl.replaceChildren(...rows.map(r => {
+        const div = document.createElement('div');
+        div.className = 'pRow';
+        const left = document.createElement('span');
         const dot = document.createElement('i');
-        dot.className = `dot${player.muted ? ' muted' : ''}`;
-        name.append(dot, document.createTextNode(`${player.self ? 'Ty' : 'Hráč'} · ${player.userId}`));
-
-        const detail = document.createElement('small');
-        if (player.muted) {
-          detail.textContent = 'Ztlumeno';
-        } else if (player.self) {
-          detail.textContent = myRadio !== 'none' ? RADIO_NAMES[myRadio] : 'Mikrofon aktivní';
-        } else {
-          const state = calculatePeerState(player.userId);
-          const connInfo = player.connected ? '' : '⏳ ';
-          detail.textContent = connInfo + state.label;
-        }
-
-        row.append(name, detail);
-        return row;
+        dot.className = 'dot' + (r.muted ? ' m' : '');
+        left.append(dot, document.createTextNode(`${r.self ? 'Ty' : 'Hráč'} · ${r.userId}`));
+        const right = document.createElement('small');
+        right.style.color = '#94a3b8';
+        right.textContent = r.muted ? 'Ztlumeno' : r.self ? 'Aktivní' : getPeerInfo(r.userId).txt;
+        div.append(left, right);
+        return div;
       }));
     }
 
-    function updatePeerVolume(peer) {
-      if (!peer.audio) return;
-      const state = calculatePeerState(peer.userId);
-      peer.audio.volume = state.volume;
-    }
-
-    function updateAllVolumes() {
-      for (const peer of peers.values()) updatePeerVolume(peer);
-      renderPlayers();
-    }
-
-    function sendSignal(peerId, signal) {
-      if (socket && socket.connected) socket.emit('signal', { to: peerId, signal });
-    }
-
-    function createPeer(peerId, userId) {
-      const existing = peers.get(peerId);
-      if (existing && existing.pc) return existing;
-      const pc = new RTCPeerConnection(RTC_CONFIG);
-      const peer = existing || {
-        userId: String(userId || peerId),
-        muted: false,
-        connected: false,
-        audio: null,
-        pendingCandidates: []
-      };
-      peer.pc = pc;
-      if (userId) peer.userId = String(userId);
-      peers.set(peerId, peer);
-
-      for (const track of localStream.getTracks()) pc.addTrack(track, localStream);
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate) sendSignal(peerId, { candidate: event.candidate });
-      };
-
-      pc.ontrack = (event) => {
-        if (!peer.audio) {
-          peer.audio = document.createElement('audio');
-          peer.audio.autoplay = true;
-          peer.audio.playsInline = true;
-          document.body.append(peer.audio);
+    function makePeer(id, uid) {
+      let p = peers.get(id);
+      if (p && p.pc) return p;
+      const pc = new RTCPeerConnection(ICE);
+      p = p || { userId: String(uid || id), muted: false, audio: null, q: [] };
+      p.pc = pc;
+      if (uid) p.userId = String(uid);
+      peers.set(id, p);
+      for (const t of stream.getTracks()) pc.addTrack(t, stream);
+      pc.onicecandidate = e => { if (e.candidate && socket) socket.emit('signal', { to: id, signal: { candidate: e.candidate } }); };
+      pc.ontrack = e => {
+        if (!p.audio) {
+          p.audio = document.createElement('audio');
+          p.audio.autoplay = true;
+          document.body.append(p.audio);
         }
-        peer.audio.srcObject = event.streams[0];
-        updatePeerVolume(peer);
-        peer.audio.play().catch(() => {
-          unlockAudioBtn.style.display = 'block';
-        });
+        p.audio.srcObject = e.streams[0];
+        refreshAudio();
+        p.audio.play().catch(() => { unlockBtn.style.display = 'block'; });
       };
-
-      pc.onconnectionstatechange = () => {
-        peer.connected = (pc.connectionState === 'connected');
-        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-          removePeer(peerId);
-        } else {
-          renderPlayers();
-        }
-      };
-
-      renderPlayers();
-      return peer;
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') dropPeer(id); };
+      render();
+      return p;
     }
 
-    async function startOffer(peerId, userId) {
-      const peer = createPeer(peerId, userId);
-      const offer = await peer.pc.createOffer();
-      await peer.pc.setLocalDescription(offer);
-      sendSignal(peerId, { description: peer.pc.localDescription });
+    function dropPeer(id) {
+      const p = peers.get(id);
+      if (!p) return;
+      if (p.pc) p.pc.close();
+      if (p.audio) { p.audio.srcObject = null; p.audio.remove(); }
+      peers.delete(id);
+      render();
     }
 
-    async function handleSignal(message) {
-      const peer = createPeer(message.from, message.userId);
-      const signal = message.signal;
-      if (signal.description) {
-        await peer.pc.setRemoteDescription(signal.description);
-        for (const candidate of peer.pendingCandidates) await peer.pc.addIceCandidate(candidate);
-        peer.pendingCandidates.length = 0;
-        if (signal.description.type === 'offer') {
-          const answer = await peer.pc.createAnswer();
-          await peer.pc.setLocalDescription(answer);
-          sendSignal(message.from, { description: peer.pc.localDescription });
-        }
-      } else if (signal.candidate) {
-        if (peer.pc.remoteDescription) await peer.pc.addIceCandidate(signal.candidate);
-        else peer.pendingCandidates.push(signal.candidate);
-      }
-    }
-
-    function removePeer(peerId) {
-      const peer = peers.get(peerId);
-      if (!peer) return;
-      if (peer.pc) peer.pc.close();
-      if (peer.audio) { peer.audio.srcObject = null; peer.audio.remove(); }
-      peers.delete(peerId);
-      renderPlayers();
-    }
-
-    function disconnect() {
+    function fullReset(reasonText, kind = '') {
       if (socket) { socket.disconnect(); socket = null; }
-      for (const peerId of peers.keys()) removePeer(peerId);
-      if (localStream) {
-        for (const track of localStream.getTracks()) track.stop();
-        localStream = null;
-      }
-      myUserId = null;
-      muted = false;
-      myRadio = 'none';
-      radioPanel.style.display = 'none';
-      unlockAudioBtn.style.display = 'none';
-      muteButton.textContent = 'Ztlumit';
-      muteButton.classList.remove('muted-active');
-      muteButton.disabled = true;
-      disconnectButton.disabled = true;
-      connectButton.disabled = false;
-      codeInput.disabled = false;
-      positions.clear();
-      renderPlayers();
+      for (const id of peers.keys()) dropPeer(id);
+      if (stream) { for (const t of stream.getTracks()) t.stop(); stream = null; }
+      myId = null; muted = false; radio = 'none';
+      radioBox.style.display = 'none';
+      unlockBtn.style.display = 'none';
+      btnMute.textContent = 'Ztlumit';
+      btnMute.classList.remove('red');
+      btnMute.disabled = true;
+      btnDisc.disabled = true;
+      btnConn.disabled = false;
+      codeEl.disabled = false;
+      posMap.clear();
+      render();
+      if (reasonText) msg(reasonText, kind);
     }
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const code = codeInput.value.trim();
-      if (!/^\d{6}$/.test(code)) {
-        setStatus('Zadej platný 6místný kód.', 'error');
-        return;
-      }
-      connectButton.disabled = true;
-      setStatus('Žádám o přístup k mikrofonu…');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const code = codeEl.value.trim();
+      if (!/^\d{6}$/.test(code)) return msg('Zadej 6 číslic ze hry.', 'err');
+      btnConn.disabled = true;
+      msg('Povolování mikrofonu…');
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch (error) {
-        connectButton.disabled = false;
-        setStatus(`Chyba mikrofonu: Povol mikrofon v prohlížeči. (${error.message})`, 'error');
-        return;
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        btnConn.disabled = false;
+        return msg('Povol mikrofon v prohlížeči.', 'err');
       }
-
-      if (socket) socket.disconnect();
       socket = io();
       socket.on('connect', () => socket.emit('join-with-code', { code }));
-      socket.on('joined', (data) => {
-        myUserId = String(data.userId);
-        for (const player of data.positions) positions.set(String(player.userId), player);
-        muteButton.disabled = false;
-        disconnectButton.disabled = false;
-        codeInput.disabled = true;
-        radioPanel.style.display = 'block';
-        setStatus('Připojeno k serveru! Vyber si kanál vysílačky.', 'success');
-        renderPlayers();
-        updateAllVolumes();
+      socket.on('joined', d => {
+        myId = String(d.userId);
+        for (const x of d.positions) posMap.set(String(x.userId), x);
+        btnMute.disabled = false; btnDisc.disabled = false; codeEl.disabled = true;
+        radioBox.style.display = 'block';
+        msg('Připojeno ke hře!', 'ok');
+        refreshAudio();
       });
-      socket.on('existing-peers', (existingPeers) => {
-        for (const peer of existingPeers) {
-          startOffer(peer.id, peer.userId).catch(() => {});
+      socket.on('existing-peers', async list => {
+        for (const x of list) {
+          const p = makePeer(x.id, x.userId);
+          const off = await p.pc.createOffer();
+          await p.pc.setLocalDescription(off);
+          socket.emit('signal', { to: x.id, signal: { description: p.pc.localDescription } });
         }
       });
-      socket.on('peer-joined', (peer) => {
-        peers.set(peer.id, {
-          pc: null,
-          userId: String(peer.userId),
-          muted: false,
-          connected: false,
-          audio: null,
-          pendingCandidates: []
-        });
-        renderPlayers();
+      socket.on('peer-joined', x => { peers.set(x.id, { pc: null, userId: String(x.userId), muted: false, audio: null, q: [] }); render(); });
+      socket.on('signal', async m => {
+        const p = makePeer(m.from, m.userId);
+        const s = m.signal;
+        if (s.description) {
+          await p.pc.setRemoteDescription(s.description);
+          for (const c of p.q) await p.pc.addIceCandidate(c);
+          p.q.length = 0;
+          if (s.description.type === 'offer') {
+            const ans = await p.pc.createAnswer();
+            await p.pc.setLocalDescription(ans);
+            socket.emit('signal', { to: m.from, signal: { description: p.pc.localDescription } });
+          }
+        } else if (s.candidate) {
+          if (p.pc.remoteDescription) await p.pc.addIceCandidate(s.candidate);
+          else p.q.push(s.candidate);
+        }
       });
-      socket.on('signal', (message) => handleSignal(message).catch(() => {}));
-      socket.on('peer-left', ({ id }) => removePeer(id));
-      socket.on('peer-mute', ({ id, muted: peerMuted }) => {
-        const peer = peers.get(id);
-        if (peer) { peer.muted = peerMuted; renderPlayers(); }
+      socket.on('peer-left', x => dropPeer(x.id));
+      socket.on('peer-mute', x => { const p = peers.get(x.id); if (p) { p.muted = x.muted; render(); } });
+      socket.on('positions-update', list => {
+        posMap.clear();
+        for (const x of list) posMap.set(String(x.userId), x);
+        refreshAudio();
       });
-      socket.on('positions-update', (players) => {
-        for (const player of players) positions.set(String(player.userId), player);
-        updateAllVolumes();
-      });
-      socket.on('voice-error', ({ message }) => {
-        connectButton.disabled = false;
-        setStatus(message, 'error');
-      });
-      socket.on('disconnect', () => {
-        if (localStream) setStatus('Spojení ztraceno.', 'error');
-      });
-    });
+      socket.on('voice-error', x => fullReset(x.message, 'err'));
+      socket.on('force-disconnect', x => fullReset(x.reason || 'Byl jsi odpojen ze hry.', 'err'));
+    };
 
-    muteButton.addEventListener('click', () => {
+    btnMute.onclick = () => {
       muted = !muted;
-      for (const track of localStream.getAudioTracks()) track.enabled = !muted;
-      muteButton.textContent = muted ? 'Zapnout mikrofon' : 'Ztlumit';
-      muteButton.classList.toggle('muted-active', muted);
+      for (const t of stream.getAudioTracks()) t.enabled = !muted;
+      btnMute.textContent = muted ? 'Zapnout mikrofon' : 'Ztlumit';
+      btnMute.classList.toggle('red', muted);
       if (socket) socket.emit('toggle-mute', { muted });
-      renderPlayers();
-    });
-    disconnectButton.addEventListener('click', disconnect);
-    codeInput.addEventListener('input', () => {
-      codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
-    });
+      render();
+    };
+    btnDisc.onclick = () => fullReset('Odpojeno.');
+    codeEl.oninput = () => { codeEl.value = codeEl.value.replace(/\D/g, '').slice(0, 6); };
   </script>
 </body>
 </html>
